@@ -1,14 +1,50 @@
-import { StyleSheet } from 'react-native';
-
-import EditScreenInfo from '@/components/EditScreenInfo';
+import { StyleSheet, FlatList, ActivityIndicator } from 'react-native';
 import { Text, View } from '@/components/Themed';
+import { useFetch } from '../../hooks/useFetch';
+import Card from '../../components/Card';
+import Colors from '../../constants/Colors';
+import { useColorScheme } from '../../components/useColorScheme';
 
-export default function TabOneScreen() {
+type Post = {
+  id: number;
+  title: string;
+  body: string;
+};
+
+export default function HomeScreen() {
+  const { data, loading, error, refetch } = useFetch<Post[]>('https://jsonplaceholder.typicode.com/posts');
+  const colorScheme = useColorScheme();
+  const colors = Colors[colorScheme ?? 'light'];
+
+  if (loading) {
+    return (
+      <View style={[styles.center, { backgroundColor: colors.background }]}>
+        <ActivityIndicator size="large" color={colors.tint} />
+      </View>
+    );
+  }
+
+  if (error) {
+    return (
+      <View style={[styles.center, { backgroundColor: colors.background }]}>
+        <Text style={{ color: colors.error }}>Error loading data</Text>
+      </View>
+    );
+  }
+
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Tab One</Text>
-      <View style={styles.separator} lightColor="#eee" darkColor="rgba(255,255,255,0.1)" />
-      <EditScreenInfo path="app/(tabs)/index.tsx" />
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
+      <FlatList
+        data={data}
+        keyExtractor={(item) => item.id.toString()}
+        renderItem={({ item }) => (
+          <Card id={item.id} title={item.title} body={item.body} />
+        )}
+        contentContainerStyle={styles.list}
+        onRefresh={refetch}
+        refreshing={loading}
+        showsVerticalScrollIndicator={false}
+      />
     </View>
   );
 }
@@ -16,16 +52,13 @@ export default function TabOneScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    alignItems: 'center',
+  },
+  center: {
+    flex: 1,
     justifyContent: 'center',
+    alignItems: 'center',
   },
-  title: {
-    fontSize: 20,
-    fontWeight: 'bold',
-  },
-  separator: {
-    marginVertical: 30,
-    height: 1,
-    width: '80%',
+  list: {
+    padding: 20,
   },
 });
