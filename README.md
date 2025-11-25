@@ -51,7 +51,7 @@ A comprehensive React Native Expo application designed to demonstrate core mobil
 
 1.  **Clone the repository**:
     ```bash
-    git clone https://github.com/your-username/expo-interview-starter.git
+    git clone https://github.com/firas-saidi/react-native-app-comprehensive
     cd expo-interview-starter
     ```
 
